@@ -1,23 +1,34 @@
- EXION HUB | BLOX FRUITS - INTERFACE CUSTOMIZADA (MOBILE & PC)
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local StatsService = game:GetService("Stats")
 local VirtualUser = game:GetService("VirtualUser")
 
-local LocalPlayer = Players.LocalPlayer
-local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer or Players.PlayerAdded:Wait()
+local GuiParent = (typeof(gethui) == "function" and gethui()) or game:GetService("CoreGui")
 
-if CoreGui:FindFirstChild("ExionHubUI") then
-    CoreGui:FindFirstChild("ExionHubUI"):Destroy()
-end
+pcall(function()
+    if GuiParent:FindFirstChild("ExionHubUI") then
+        GuiParent:FindFirstChild("ExionHubUI"):Destroy()
+    end
+end)
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "ExionHubUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-pcall(function() ScreenGui.Parent = CoreGui end)
-if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+local okParent = pcall(function()
+    ScreenGui.Parent = GuiParent
+end)
+
+if not okParent or not ScreenGui.Parent then
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
 
 local Colors = {
     BgDark = Color3.fromRGB(16, 16, 22),
@@ -74,12 +85,12 @@ end
 
 local FloatBtn = Instance.new("TextButton")
 FloatBtn.Name = "FloatToggle"
-FloatBtn.Size = UDim2.new(0, 110, 0, 38)
+FloatBtn.Size = UDim2.new(0, 105, 0, 36)
 FloatBtn.Position = UDim2.new(0.02, 0, 0.28, 0)
 FloatBtn.BackgroundColor3 = Colors.PurplePrimary
 FloatBtn.Text = "✦  Exion"
 FloatBtn.Font = Enum.Font.GothamBold
-FloatBtn.TextSize = 15
+FloatBtn.TextSize = 14
 FloatBtn.TextColor3 = Colors.TextWhite
 FloatBtn.Parent = ScreenGui
 StyleFrame(FloatBtn, 10, 2, Colors.PurpleBright)
@@ -94,98 +105,98 @@ FloatGrad.Parent = FloatBtn
 
 local TopHUD = Instance.new("Frame")
 TopHUD.Name = "TopHUD"
-TopHUD.Size = UDim2.new(0, 560, 0, 62)
-TopHUD.Position = UDim2.new(0.5, -280, 0.02, 0)
+TopHUD.Size = UDim2.new(0, 500, 0, 54)
+TopHUD.Position = UDim2.new(0.5, -250, 0.02, 0)
 TopHUD.BackgroundColor3 = Colors.BgDark
 TopHUD.Parent = ScreenGui
 StyleFrame(TopHUD, 12, 1.8, Colors.PurpleBright)
 MakeDraggable(TopHUD)
 
 local HudTitle = Instance.new("TextLabel")
-HudTitle.Size = UDim2.new(1, 0, 0, 22)
+HudTitle.Size = UDim2.new(1, 0, 0, 20)
 HudTitle.BackgroundTransparency = 1
 HudTitle.Text = "⚡ EXION HUB | STATUS"
 HudTitle.Font = Enum.Font.GothamBold
-HudTitle.TextSize = 12
+HudTitle.TextSize = 11
 HudTitle.TextColor3 = Colors.PurpleBright
 HudTitle.Parent = TopHUD
 
 local HudInfo = Instance.new("TextLabel")
-HudInfo.Size = UDim2.new(1, -20, 0, 34)
-HudInfo.Position = UDim2.new(0, 10, 0, 24)
+HudInfo.Size = UDim2.new(1, -16, 0, 30)
+HudInfo.Position = UDim2.new(0, 8, 0, 20)
 HudInfo.BackgroundTransparency = 1
 HudInfo.Font = Enum.Font.GothamSemibold
-HudInfo.TextSize = 11
+HudInfo.TextSize = 10
 HudInfo.TextColor3 = Colors.TextWhite
 HudInfo.Text = "Status: Inativo  |  Nível: --  |  Beli: --  |  Ping: --ms  |  Tempo: 00:00:00"
 HudInfo.Parent = TopHUD
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 620, 0, 370)
-MainFrame.Position = UDim2.new(0.5, -310, 0.5, -170)
+MainFrame.Size = UDim2.new(0, 560, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -280, 0.5, -155)
 MainFrame.BackgroundColor3 = Colors.BgDark
 MainFrame.Parent = ScreenGui
 StyleFrame(MainFrame, 14, 2, Colors.PurpleBright)
 
 local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 50)
+TopBar.Size = UDim2.new(1, 0, 0, 48)
 TopBar.BackgroundTransparency = 1
 TopBar.Parent = MainFrame
 MakeDraggable(MainFrame, TopBar)
 
 local LogoIcon = Instance.new("TextLabel")
-LogoIcon.Size = UDim2.new(0, 40, 0, 40)
-LogoIcon.Position = UDim2.new(0, 12, 0, 5)
+LogoIcon.Size = UDim2.new(0, 36, 0, 36)
+LogoIcon.Position = UDim2.new(0, 12, 0, 6)
 LogoIcon.BackgroundColor3 = Colors.PurplePrimary
 LogoIcon.Text = "E"
 LogoIcon.Font = Enum.Font.GothamBlack
-LogoIcon.TextSize = 22
+LogoIcon.TextSize = 20
 LogoIcon.TextColor3 = Colors.TextWhite
 LogoIcon.Parent = TopBar
 StyleFrame(LogoIcon, 10)
 
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(0, 260, 0, 22)
-TitleLabel.Position = UDim2.new(0, 62, 0, 6)
+TitleLabel.Size = UDim2.new(0, 240, 0, 20)
+TitleLabel.Position = UDim2.new(0, 56, 0, 6)
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.Text = "EXION HUB | BLOX FRUITS"
 TitleLabel.Font = Enum.Font.GothamBlack
-TitleLabel.TextSize = 15
+TitleLabel.TextSize = 14
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.TextColor3 = Colors.TextWhite
 TitleLabel.Parent = TopBar
 
 local SubTitleLabel = Instance.new("TextLabel")
-SubTitleLabel.Size = UDim2.new(0, 260, 0, 16)
-SubTitleLabel.Position = UDim2.new(0, 62, 0, 27)
+SubTitleLabel.Size = UDim2.new(0, 240, 0, 15)
+SubTitleLabel.Position = UDim2.new(0, 56, 0, 26)
 SubTitleLabel.BackgroundTransparency = 1
 SubTitleLabel.Text = "O melhor script, sempre com você!"
 SubTitleLabel.Font = Enum.Font.Gotham
-SubTitleLabel.TextSize = 11
+SubTitleLabel.TextSize = 10
 SubTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 SubTitleLabel.TextColor3 = Colors.PurpleBright
 SubTitleLabel.Parent = TopBar
 
 local KeylessBadge = Instance.new("Frame")
-KeylessBadge.Size = UDim2.new(0, 95, 0, 26)
-KeylessBadge.Position = UDim2.new(1, -175, 0, 12)
+KeylessBadge.Size = UDim2.new(0, 88, 0, 24)
+KeylessBadge.Position = UDim2.new(1, -162, 0, 12)
 KeylessBadge.BackgroundColor3 = Color3.fromRGB(20, 45, 30)
 KeylessBadge.Parent = TopBar
-StyleFrame(KeylessBadge, 13, 1.5, Colors.GreenBadge)
+StyleFrame(KeylessBadge, 12, 1.5, Colors.GreenBadge)
 
 local KeylessText = Instance.new("TextLabel")
 KeylessText.Size = UDim2.new(1, 0, 1, 0)
 KeylessText.BackgroundTransparency = 1
 KeylessText.Text = "✔ KEYLESS"
 KeylessText.Font = Enum.Font.GothamBold
-KeylessText.TextSize = 11
+KeylessText.TextSize = 10
 KeylessText.TextColor3 = Colors.GreenBadge
 KeylessText.Parent = KeylessBadge
 
 local MinBtn = Instance.new("TextButton")
-MinBtn.Size = UDim2.new(0, 28, 0, 28)
-MinBtn.Position = UDim2.new(1, -70, 0, 11)
+MinBtn.Size = UDim2.new(0, 26, 0, 26)
+MinBtn.Position = UDim2.new(1, -66, 0, 11)
 MinBtn.BackgroundColor3 = Colors.BgCard
 MinBtn.Text = "—"
 MinBtn.Font = Enum.Font.GothamBold
@@ -194,8 +205,8 @@ MinBtn.Parent = TopBar
 StyleFrame(MinBtn, 8, 1, Color3.fromRGB(60, 60, 80))
 
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 28, 0, 28)
-CloseBtn.Position = UDim2.new(1, -36, 0, 11)
+CloseBtn.Size = UDim2.new(0, 26, 0, 26)
+CloseBtn.Position = UDim2.new(1, -34, 0, 11)
 CloseBtn.BackgroundColor3 = Colors.BgCard
 CloseBtn.Text = "✕"
 CloseBtn.Font = Enum.Font.GothamBold
@@ -204,12 +215,12 @@ CloseBtn.Parent = TopBar
 StyleFrame(CloseBtn, 8, 1, Color3.fromRGB(60, 60, 80))
 
 local Sidebar = Instance.new("ScrollingFrame")
-Sidebar.Size = UDim2.new(0, 145, 1, -60)
-Sidebar.Position = UDim2.new(0, 10, 0, 52)
+Sidebar.Size = UDim2.new(0, 138, 1, -56)
+Sidebar.Position = UDim2.new(0, 10, 0, 50)
 Sidebar.BackgroundColor3 = Colors.BgSidebar
 Sidebar.ScrollBarThickness = 2
 Sidebar.ScrollBarImageColor3 = Colors.PurpleBright
-Sidebar.CanvasSize = UDim2.new(0, 0, 0, 520)
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 510)
 Sidebar.Parent = MainFrame
 StyleFrame(Sidebar, 10, 1, Color3.fromRGB(40, 40, 55))
 
@@ -224,8 +235,8 @@ SidebarPad.PaddingBottom = UDim.new(0, 6)
 SidebarPad.Parent = Sidebar
 
 local ContentContainer = Instance.new("Frame")
-ContentContainer.Size = UDim2.new(1, -172, 1, -60)
-ContentContainer.Position = UDim2.new(0, 162, 0, 52)
+ContentContainer.Size = UDim2.new(1, -164, 1, -56)
+ContentContainer.Position = UDim2.new(0, 154, 0, 50)
 ContentContainer.BackgroundTransparency = 1
 ContentContainer.Parent = MainFrame
 
@@ -253,25 +264,22 @@ local TabButtons = {}
 
 local function CreateToggle(parent, text, default, callback)
     local Row = Instance.new("Frame")
-    Row.Size = UDim2.new(1, -6, 0, 34)
+    Row.Size = UDim2.new(1, -6, 0, 32)
     Row.BackgroundColor3 = Colors.BgCard
     Row.Parent = parent
     StyleFrame(Row, 8, 1, Color3.fromRGB(45, 45, 62))
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -60, 1, 0)
-    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.Size = UDim2.new(1, -56, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
     Label.BackgroundTransparency = 1
     Label.Text = text
     Label.Font = Enum.Font.GothamSemibold
-    Label.TextSize = 12
+    Label.TextSize = 11
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.TextColor3 = Colors.TextWhite
     Label.Parent = Row
 
     local SwitchBg = Instance.new("TextButton")
-    SwitchBg.Size = UDim2.new(0, 40, 0, 20)
-    SwitchBg.Position = UDim2.new(1, -50, 0.5, -10)
-    SwitchBg.BackgroundColor3 = default and Colors.PurplePrimary or Color3.fromRGB(55, 55, 70)
-    SwitchBg.Text = ""
-    SwitchBg.Parent = Row
+    SwitchBg.Size = UDim2.new(0, 38, 0, 18)
+    SwitchBg.Position = UDim2.new(1, -46, 0.5, -9)
