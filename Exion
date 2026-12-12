@@ -1,0 +1,277 @@
+ EXION HUB | BLOX FRUITS - INTERFACE CUSTOMIZADA (MOBILE & PC)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local StatsService = game:GetService("Stats")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+if CoreGui:FindFirstChild("ExionHubUI") then
+    CoreGui:FindFirstChild("ExionHubUI"):Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ExionHubUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+local Colors = {
+    BgDark = Color3.fromRGB(16, 16, 22),
+    BgSidebar = Color3.fromRGB(20, 20, 28),
+    BgCard = Color3.fromRGB(26, 26, 36),
+    PurplePrimary = Color3.fromRGB(124, 58, 237),
+    PurpleBright = Color3.fromRGB(168, 85, 247),
+    TextWhite = Color3.fromRGB(245, 245, 250),
+    TextMuted = Color3.fromRGB(160, 160, 175),
+    GreenBadge = Color3.fromRGB(34, 197, 94),
+    GoldText = Color3.fromRGB(250, 204, 21),
+    CyanText = Color3.fromRGB(56, 189, 248)
+}
+
+local function StyleFrame(frame, radius, strokeThickness, strokeColor)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or 10)
+    corner.Parent = frame
+
+    if strokeThickness then
+        local stroke = Instance.new("UIStroke")
+        stroke.Thickness = strokeThickness
+        stroke.Color = strokeColor or Colors.PurpleBright
+        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        stroke.Parent = frame
+    end
+end
+
+local function MakeDraggable(gui, handle)
+    handle = handle or gui
+    local dragging, dragInput, dragStart, startPos
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    handle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+local FloatBtn = Instance.new("TextButton")
+FloatBtn.Name = "FloatToggle"
+FloatBtn.Size = UDim2.new(0, 110, 0, 38)
+FloatBtn.Position = UDim2.new(0.02, 0, 0.28, 0)
+FloatBtn.BackgroundColor3 = Colors.PurplePrimary
+FloatBtn.Text = "✦  Exion"
+FloatBtn.Font = Enum.Font.GothamBold
+FloatBtn.TextSize = 15
+FloatBtn.TextColor3 = Colors.TextWhite
+FloatBtn.Parent = ScreenGui
+StyleFrame(FloatBtn, 10, 2, Colors.PurpleBright)
+MakeDraggable(FloatBtn)
+
+local FloatGrad = Instance.new("UIGradient")
+FloatGrad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(139, 92, 246)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(88, 28, 135))
+}
+FloatGrad.Parent = FloatBtn
+
+local TopHUD = Instance.new("Frame")
+TopHUD.Name = "TopHUD"
+TopHUD.Size = UDim2.new(0, 560, 0, 62)
+TopHUD.Position = UDim2.new(0.5, -280, 0.02, 0)
+TopHUD.BackgroundColor3 = Colors.BgDark
+TopHUD.Parent = ScreenGui
+StyleFrame(TopHUD, 12, 1.8, Colors.PurpleBright)
+MakeDraggable(TopHUD)
+
+local HudTitle = Instance.new("TextLabel")
+HudTitle.Size = UDim2.new(1, 0, 0, 22)
+HudTitle.BackgroundTransparency = 1
+HudTitle.Text = "⚡ EXION HUB | STATUS"
+HudTitle.Font = Enum.Font.GothamBold
+HudTitle.TextSize = 12
+HudTitle.TextColor3 = Colors.PurpleBright
+HudTitle.Parent = TopHUD
+
+local HudInfo = Instance.new("TextLabel")
+HudInfo.Size = UDim2.new(1, -20, 0, 34)
+HudInfo.Position = UDim2.new(0, 10, 0, 24)
+HudInfo.BackgroundTransparency = 1
+HudInfo.Font = Enum.Font.GothamSemibold
+HudInfo.TextSize = 11
+HudInfo.TextColor3 = Colors.TextWhite
+HudInfo.Text = "Status: Inativo  |  Nível: --  |  Beli: --  |  Ping: --ms  |  Tempo: 00:00:00"
+HudInfo.Parent = TopHUD
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 620, 0, 370)
+MainFrame.Position = UDim2.new(0.5, -310, 0.5, -170)
+MainFrame.BackgroundColor3 = Colors.BgDark
+MainFrame.Parent = ScreenGui
+StyleFrame(MainFrame, 14, 2, Colors.PurpleBright)
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 50)
+TopBar.BackgroundTransparency = 1
+TopBar.Parent = MainFrame
+MakeDraggable(MainFrame, TopBar)
+
+local LogoIcon = Instance.new("TextLabel")
+LogoIcon.Size = UDim2.new(0, 40, 0, 40)
+LogoIcon.Position = UDim2.new(0, 12, 0, 5)
+LogoIcon.BackgroundColor3 = Colors.PurplePrimary
+LogoIcon.Text = "E"
+LogoIcon.Font = Enum.Font.GothamBlack
+LogoIcon.TextSize = 22
+LogoIcon.TextColor3 = Colors.TextWhite
+LogoIcon.Parent = TopBar
+StyleFrame(LogoIcon, 10)
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0, 260, 0, 22)
+TitleLabel.Position = UDim2.new(0, 62, 0, 6)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "EXION HUB | BLOX FRUITS"
+TitleLabel.Font = Enum.Font.GothamBlack
+TitleLabel.TextSize = 15
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.TextColor3 = Colors.TextWhite
+TitleLabel.Parent = TopBar
+
+local SubTitleLabel = Instance.new("TextLabel")
+SubTitleLabel.Size = UDim2.new(0, 260, 0, 16)
+SubTitleLabel.Position = UDim2.new(0, 62, 0, 27)
+SubTitleLabel.BackgroundTransparency = 1
+SubTitleLabel.Text = "O melhor script, sempre com você!"
+SubTitleLabel.Font = Enum.Font.Gotham
+SubTitleLabel.TextSize = 11
+SubTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubTitleLabel.TextColor3 = Colors.PurpleBright
+SubTitleLabel.Parent = TopBar
+
+local KeylessBadge = Instance.new("Frame")
+KeylessBadge.Size = UDim2.new(0, 95, 0, 26)
+KeylessBadge.Position = UDim2.new(1, -175, 0, 12)
+KeylessBadge.BackgroundColor3 = Color3.fromRGB(20, 45, 30)
+KeylessBadge.Parent = TopBar
+StyleFrame(KeylessBadge, 13, 1.5, Colors.GreenBadge)
+
+local KeylessText = Instance.new("TextLabel")
+KeylessText.Size = UDim2.new(1, 0, 1, 0)
+KeylessText.BackgroundTransparency = 1
+KeylessText.Text = "✔ KEYLESS"
+KeylessText.Font = Enum.Font.GothamBold
+KeylessText.TextSize = 11
+KeylessText.TextColor3 = Colors.GreenBadge
+KeylessText.Parent = KeylessBadge
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 28, 0, 28)
+MinBtn.Position = UDim2.new(1, -70, 0, 11)
+MinBtn.BackgroundColor3 = Colors.BgCard
+MinBtn.Text = "—"
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextColor3 = Colors.TextWhite
+MinBtn.Parent = TopBar
+StyleFrame(MinBtn, 8, 1, Color3.fromRGB(60, 60, 80))
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -36, 0, 11)
+CloseBtn.BackgroundColor3 = Colors.BgCard
+CloseBtn.Text = "✕"
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextColor3 = Colors.TextWhite
+CloseBtn.Parent = TopBar
+StyleFrame(CloseBtn, 8, 1, Color3.fromRGB(60, 60, 80))
+
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.new(0, 145, 1, -60)
+Sidebar.Position = UDim2.new(0, 10, 0, 52)
+Sidebar.BackgroundColor3 = Colors.BgSidebar
+Sidebar.ScrollBarThickness = 2
+Sidebar.ScrollBarImageColor3 = Colors.PurpleBright
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 520)
+Sidebar.Parent = MainFrame
+StyleFrame(Sidebar, 10, 1, Color3.fromRGB(40, 40, 55))
+
+local SidebarLayout = Instance.new("UIListLayout")
+SidebarLayout.Padding = UDim.new(0, 4)
+SidebarLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SidebarLayout.Parent = Sidebar
+
+local SidebarPad = Instance.new("UIPadding")
+SidebarPad.PaddingTop = UDim.new(0, 6)
+SidebarPad.PaddingBottom = UDim.new(0, 6)
+SidebarPad.Parent = Sidebar
+
+local ContentContainer = Instance.new("Frame")
+ContentContainer.Size = UDim2.new(1, -172, 1, -60)
+ContentContainer.Position = UDim2.new(0, 162, 0, 52)
+ContentContainer.BackgroundTransparency = 1
+ContentContainer.Parent = MainFrame
+
+local TabNames = {
+    { Name = "Home", Icon = "🏠" },
+    { Name = "Farming", Icon = "⚔️" },
+    { Name = "Mastery", Icon = "⭐" },
+    { Name = "Chests", Icon = "🧰" },
+    { Name = "Sea Events", Icon = "🌊" },
+    { Name = "Prehistoric", Icon = "🦖" },
+    { Name = "Mirage Island", Icon = "🏝️" },
+    { Name = "Raids", Icon = "💀" },
+    { Name = "Bosses", Icon = "👑" },
+    { Name = "Race V4", Icon = "🏁" },
+    { Name = "Stats", Icon = "📊" },
+    { Name = "Local Player", Icon = "👤" },
+    { Name = "Combat", Icon = "🗡️" },
+    { Name = "Teleport", Icon = "📍" },
+    { Name = "ESP & Fruits", Icon = "🍎" },
+    { Name = "Shop & Settings", Icon = "⚙️" }
+}
+
+local Pages = {}
+local TabButtons = {}
+
+local function CreateToggle(parent, text, default, callback)
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, -6, 0, 34)
+    Row.BackgroundColor3 = Colors.BgCard
+    Row.Parent = parent
+    StyleFrame(Row, 8, 1, Color3.fromRGB(45, 45, 62))
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -60, 1, 0)
+    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.Font = Enum.Font.GothamSemibold
+    Label.TextSize = 12
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.TextColor3 = Colors.TextWhite
+    Label.Parent = Row
+
+    local SwitchBg = Instance.new("TextButton")
+    SwitchBg.Size = UDim2.new(0, 40, 0, 20)
+    SwitchBg.Position = UDim2.new(1, -50, 0.5, -10)
+    SwitchBg.BackgroundColor3 = default and Colors.PurplePrimary or Color3.fromRGB(55, 55, 70)
+    SwitchBg.Text = ""
+    SwitchBg.Parent = Row
